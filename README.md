@@ -30,9 +30,11 @@ python main.py
 
 ### 方式二：使用打包好的 exe
 
-双击 `dist/GitHubStatus.exe` 即可运行，无需安装 Python。
+直接下载最新 Release 中的 `GitHubStatus.exe`（含连通弹窗功能），双击运行，无需安装 Python：
 
-> 注意：`dist/GitHubStatus.exe` 是旧版本打包产物；若需要带弹窗提示的新版本，请在 Windows 上按下文「打包为 exe」重新打包。
+https://github.com/Jinping557/github-net-test/releases/latest
+
+> `dist/GitHubStatus.exe` 是旧版本打包产物（无弹窗）；带弹窗提示的新版在 Releases 中提供。
 
 ## 打包为 exe
 
@@ -42,6 +44,8 @@ python -m PyInstaller --onefile --noconsole --name "GitHubStatus" main.py
 ```
 
 打包产物位于 `dist/GitHubStatus.exe`。
+
+推送到 `main` 分支后，仓库的 GitHub Actions（`.github/workflows/build-windows.yml`）会自动在 `windows-latest` 上重新打包，并把新的 `GitHubStatus.exe` 覆盖上传到 Release `v1.1.0`（也可在 Actions 页面手动触发）。
 
 ## 依赖
 
