@@ -1,0 +1,47 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Build with PyInstaller
+        run: python -m PyInstaller --onefile --noconsole --name "GitHubStatus" main.py
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GitHubStatus-windows
+          path: dist/GitHubStatus.exe
+
+      - name: Attach to release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view v1.1.0 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create v1.1.0 --title "v1.1.0 连通弹窗版" --notes "GitHub 从不可用变为可用时弹出置顶提示「可以进入 GitHub 啦！」，其余行为与 v1.0 一致。下载 GitHubStatus.exe 双击运行即可。"
+          }
+          gh release upload v1.1.0 dist/GitHubStatus.exe --clobber
